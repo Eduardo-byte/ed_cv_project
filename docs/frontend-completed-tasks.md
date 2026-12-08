@@ -348,3 +348,43 @@ Chronological log of completed frontend milestones for the CV & Portfolio Platfo
    - **Page 1:** Confirm the dark obsidian header includes your circular-cropped portrait photo (`/your_image.jpeg`) with the indigo/cyan gradient ring, crisp contact line, clickable link chips, 4 KPI highlight tiles, Technical Stack rounded pills, Core Strengths progress bars, Executive Profile callout, and the vertical-timeline Employment History.
    - **Page 2:** Confirm the 6 bordered Flagship Project cards (all 5 newly added NDA-safe projects + CV Website v2), Education, Languages (`Fluent`, `Native`, `Conversational`), Engineering Standards, and crisp `Page 1 of 2` / `Page 2 of 2` footers.
    - Click the Portfolio, GitHub, LinkedIn, and Email links inside the PDF to verify they open directly from the PDF viewer.
+
+---
+
+## 2026-12-08 — Olivia AI ("Julia") Training Update & Chat Widget Re-Deployment (`index.html`)
+
+### What Changed
+- **Olivia Network AI Playground (`a8d6e672-d12c-42bd-80bf-53f9cd9cceb1` — `Julia`, `Content Guidelines` tab):**
+  - Replaced **Your company services** with Eduardo Brito's up-to-date 2026 CV profile, core TypeScript/React 19/NestJS 11/Supabase RLS/Gemini AI/Google VRP/Local-First AI stack, UK Bournemouth location, spoken languages, and availability.
+  - Deleted all **12 legacy guidelines** (removing outdated `React Component Library`, Express/HeroUI CV v1, and duplicate bio/freelance rules) and added **10 clean, structured guidelines** covering all **11 live portfolio projects** (NDA-safe enterprise case studies + public repos), verified social & portfolio URLs, 24-hour contact form reply expectations, Download CV & education facts, coding advisor behavior, and strict formatting/anti-prefix/anti-`"Eduardo Biz"` rules.
+  - Saved via **Save Changes** (`200 OK` across all 3 PATCH endpoints) and verified exact persistence via `GET /api/v2/chat/read/a8d6e672-d12c-42bd-80bf-53f9cd9cceb1`.
+- **Frontend Chat Widget Re-Deployment (`ed_cv_project/index.html`):**
+  - Re-embedded the official Olivia Network AI Classic Chat Widget script (`https://chat.olivianetwork.ai/static/js/chat-widget-life.js?clientId=0c3d3d23-a177-4c5a-8963-905db04a9bbb&chatId=a8d6e672-d12c-42bd-80bf-53f9cd9cceb1`) with `referrerpolicy="strict-origin-when-cross-origin"`.
+  - Updated `<meta http-equiv="Content-Security-Policy">` to explicitly allow only the verified Olivia Shadow DOM widget script, style, font, image (`blob:`), and API/WebSocket origins without opening wildcards.
+
+### Verification Performed
+- **Live Olivia AI Playground Test Chat (`Test your Agent`):** Ran 3 live test prompts (`200 OK` on every response):
+  1. Flagship AI & full-stack projects → accurately cited Couples Finance App (local-first AI copilot), multi-tenant fleet routing microservice, UK recycling 20+ sites AI dispatch, voice AI legal intake CRM, commercial waste fleet tools, and `https://ed-cv-project.onrender.com/projects` with zero NDA client leaks.
+  2. GitHub, projects, and hiring response speed → accurately shared `https://github.com/Eduardo-byte`, `https://ed-cv-project.onrender.com/projects`, and 24-hour contact form reply.
+  3. NestJS + Supabase security tip → gave practical RLS + NestJS Guards advice and offered Eduardo's help with zero speaker prefixes or banned phrases.
+- **Frontend Build & Automated Tests (`ed_cv_project`):**
+  - `npm run lint` (`oxlint`): **0 warnings, 0 errors**.
+  - `npm run test` (`vitest run`): **14 test files passed, 53 tests passed**.
+  - `npm run build` (`tsc -b && vite build`): **0 errors**.
+- **Live Chrome Production Preview QA (`http://localhost:4173/`):**
+  - Confirmed **0 CSP violations**, all 5 Olivia widget endpoints returned `200 OK`, the `#335CEB` floating chat launcher mounted cleanly in the bottom-right corner over Obsidian Studio, and clicking it smoothly opened the `Eduardo Brito · Julia` chat panel.
+
+### Backend Impact
+- None. The Olivia AI widget talks directly to Olivia Network AI's API gateway from the browser without touching `ed-cv-project-microservice`.
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Push the updated `ed_cv_project` commit to `main` (and wait for Render to finish deploying), or run `npm run dev` locally and open `http://localhost:5173/` (or live `https://ed-cv-project.onrender.com/`).
+2. Look in the **bottom-right corner** of the dark Obsidian Studio portfolio page — confirm the circular blue (`#335CEB`) chat button appears cleanly without overlapping any page controls.
+3. Click the blue chat button to open the **`Eduardo Brito · Julia`** chat panel:
+   - Enter your name and email on the pre-chat form (or skip if you toggle off **Lead capture form** in Olivia Playground → **AI Configuration**) and click **Start Chatting**.
+4. Ask Julia 3 quick questions to confirm her updated training live on your portfolio:
+   - *"What are Eduardo's latest AI and full-stack projects?"* → confirm she highlights your 2026 flagship builds (Finance App, Fleet VRP, UK Recycling AI Dispatch, Voice AI Legal Intake, Commercial Waste Radar) without leaking private client names.
+   - *"Where can I see Eduardo's GitHub and projects?"* → confirm she returns `https://github.com/Eduardo-byte` and `https://ed-cv-project.onrender.com/projects` and mentions replying within 24 hours via the contact form.
+   - *"Any quick tip for NestJS + Supabase security?"* → confirm she gives practical coding advice and mentions Eduardo can help build it.
+5. Open Chrome DevTools → **Console** and confirm there are **zero Content-Security-Policy (CSP) errors**.
+
