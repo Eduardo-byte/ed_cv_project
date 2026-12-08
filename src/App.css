@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --in-oklab: ;
+  --in-oklch: ;
+  --studio-bg: #070b14;
+  --studio-surface: #0f172a;
+  --studio-surface-elevated: #162038;
+  --studio-border: rgba(148, 163, 184, 0.22);
+  --studio-accent-indigo: #6366f1;
+  --studio-accent-cyan: #06b6d4;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+  text-align: left;
+  background-color: var(--studio-bg);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: rgba(99, 102, 241, 0.35);
+  color: #ffffff;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+}
+
+.studio-gradient-text {
+  background-image: linear-gradient(120deg var(--in-oklch), #818cf8 0%, #38bdf8 52%, #34d399 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.studio-btn-gradient {
+  background-image: linear-gradient(135deg var(--in-oklch), #4f46e5 0%, #0891b2 100%);
+}
+
+.studio-btn-gradient:hover {
+  background-image: linear-gradient(135deg var(--in-oklch), #6366f1 0%, #06b6d4 100%);
+}
+
+@keyframes studio-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes studio-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.studio-orb-float {
+  opacity: 0.55;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: studio-float 16s ease-in-out infinite;
+  }
+}
+
+.studio-orb-pulse {
+  opacity: 0.5;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: studio-pulse-soft 10s ease-in-out infinite;
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+@media (forced-colors: active) {
+  .studio-gradient-text {
+    background-image: none;
+    color: CanvasText;
+  }
+
+  .studio-btn-gradient {
+    background-image: none;
+    border: 1px solid ButtonText;
+  }
+}

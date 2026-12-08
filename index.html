@@ -1,18 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" class="dark">
   <head>
-    <script
-      type="module"
-      src="https://chat.olivianetwork.ai/static/js/chat-widget-life.js?clientId=0c3d3d23-a177-4c5a-8963-905db04a9bbb&chatId=a8d6e672-d12c-42bd-80bf-53f9cd9cceb1"
-    ></script>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="" type="image/png" />
-    <title>Professional CV Website</title>
+    <meta name="theme-color" content="#070B14" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!--
+      Vite substitutes VITE_* env placeholders at build time, so the allowed endpoints follow
+      the environment instead of hardcoded localhost ports.
+      'unsafe-inline' in script-src is what the dev server needs for its React
+      refresh preamble; in production serve a stricter policy as a real
+      Content-Security-Policy header from the CDN or reverse proxy.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' __CSP_CONNECT_ORIGINS__;"
+    />
+    <title>Eduardo Brito — Full Stack Developer</title>
   </head>
-
-  <body>
+  <body class="bg-[#070B14] text-slate-100 antialiased">
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
