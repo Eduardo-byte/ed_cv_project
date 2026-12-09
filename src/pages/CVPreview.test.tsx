@@ -23,20 +23,20 @@ vi.mock('sonner', () => ({
 }));
 
 describe('CVPreview page', () => {
-  const createObjectUrlSpy = vi.fn(() => 'blob:http://localhost/cv-preview');
-  const revokeObjectUrlSpy = vi.fn();
+  let createObjectUrlSpy: ReturnType<typeof vi.spyOn>;
+  let revokeObjectUrlSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal('URL', {
-      ...URL,
-      createObjectURL: createObjectUrlSpy,
-      revokeObjectURL: revokeObjectUrlSpy,
-    });
+    createObjectUrlSpy = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockReturnValue('blob:http://localhost/cv-preview');
+    revokeObjectUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
+    createObjectUrlSpy.mockRestore();
+    revokeObjectUrlSpy.mockRestore();
   });
 
   it('renders the Interactive Web CV with experience, languages, standards, and flagship projects', () => {
@@ -61,8 +61,12 @@ describe('CVPreview page', () => {
       screen.getByText(/multi-tenant fleet routing & maps microservice/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/finance app — couples planning & local-first ai copilot/i),
+      screen.getByText(/cadence — couples financial planning & local-first ai copilot/i),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /download android app \(apk\)/i })).toHaveAttribute(
+      'download',
+      'cadence.apk',
+    );
   });
 
   it('supports keyboard tab navigation and renders the live PDF iframe preview with blob cleanup', async () => {

@@ -1,5 +1,6 @@
 import {
   Briefcase,
+  Download,
   ExternalLink,
   FolderGit2,
   Globe,
@@ -8,10 +9,15 @@ import {
   Mail,
   MapPin,
   Phone,
+  Smartphone,
   Sparkles,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { isSafeHttpUrl } from '@/lib/utils';
+import {
+  extractDownloadFilename,
+  isSafeHttpUrl,
+  resolveProjectDownloadUrl,
+} from '@/lib/utils';
 import {
   CV_EXPERIENCE_ENTRIES,
   CV_FLAGSHIP_PROJECTS,
@@ -248,6 +254,9 @@ export function CvWebDocument() {
               {CV_FLAGSHIP_PROJECTS.map((project) => {
                 const safeLinkUrl =
                   project.linkUrl && isSafeHttpUrl(project.linkUrl) ? project.linkUrl : null;
+                const safeDownloadUrl = project.downloadUrl
+                  ? resolveProjectDownloadUrl(project.downloadUrl)
+                  : null;
 
                 return (
                   <li
@@ -285,7 +294,18 @@ export function CvWebDocument() {
                       ))}
                     </ul>
 
-                    <div className="mt-3.5 border-t border-white/8 pt-3 print:border-slate-200">
+                    <div className="mt-3.5 flex flex-wrap items-center gap-4 border-t border-white/8 pt-3 print:border-slate-200">
+                      {safeDownloadUrl && (
+                        <a
+                          href={safeDownloadUrl}
+                          download={extractDownloadFilename(safeDownloadUrl)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 print:hidden"
+                        >
+                          <Smartphone size={12} aria-hidden="true" />
+                          <span>{project.downloadLabel ?? 'Download App (APK)'}</span>
+                          <Download size={11} aria-hidden="true" />
+                        </a>
+                      )}
                       {safeLinkUrl ? (
                         <a
                           href={safeLinkUrl}
@@ -296,12 +316,12 @@ export function CvWebDocument() {
                           <span>{project.linkLabel ?? safeLinkUrl}</span>
                           <ExternalLink size={12} aria-hidden="true" />
                         </a>
-                      ) : (
+                      ) : !safeDownloadUrl ? (
                         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 print:text-slate-600">
                           <Lock size={12} aria-hidden="true" />
                           <span>Private enterprise case study (NDA-safe summary)</span>
                         </span>
-                      )}
+                      ) : null}
                     </div>
                   </li>
                 );

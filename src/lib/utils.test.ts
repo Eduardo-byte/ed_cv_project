@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   cn,
+  extractDownloadFilename,
   formatMetricLabel,
   formatProjectPeriod,
+  isApkDownloadUrl,
   isSafeHttpUrl,
+  resolveProjectDownloadUrl,
   scrollToSection,
 } from './utils';
 
@@ -53,6 +56,32 @@ describe('utils', () => {
       expect(formatMetricLabel('routeLatency')).toBe('Route Latency');
       expect(formatMetricLabel('ai_tiers')).toBe('AI Tiers');
       expect(formatMetricLabel('crm_vrp_rls')).toBe('CRM VRP RLS');
+    });
+  });
+
+  describe('APK download URL helpers', () => {
+    it('detects safe .apk URLs and extracts clean download filenames', () => {
+      expect(
+        isApkDownloadUrl('https://ed-cv-project-microservice.onrender.com/api/v1/downloads/cadence.apk'),
+      ).toBe(true);
+      expect(isApkDownloadUrl('https://ed-cv-project.onrender.com')).toBe(false);
+      expect(isApkDownloadUrl('javascript:alert(1)//cadence.apk')).toBe(false);
+      expect(
+        extractDownloadFilename('https://example.com/api/v1/downloads/cadence.apk'),
+      ).toBe('cadence.apk');
+    });
+
+    it('resolves /downloads/* URLs against the configured backend origin', () => {
+      expect(
+        resolveProjectDownloadUrl(
+          'https://ed-cv-project-microservice.onrender.com/api/v1/downloads/cadence.apk',
+          'http://localhost:3001/api/v1',
+        ),
+      ).toBe('http://localhost:3001/api/v1/downloads/cadence.apk');
+
+      expect(
+        resolveProjectDownloadUrl('https://ed-cv-project.onrender.com', 'http://localhost:3001/api/v1'),
+      ).toBe('https://ed-cv-project.onrender.com');
     });
   });
 

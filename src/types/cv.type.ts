@@ -21,6 +21,8 @@ export interface FlagshipProjectEntry {
   highlights: readonly string[];
   linkUrl?: string;
   linkLabel?: string;
+  downloadUrl?: string;
+  downloadLabel?: string;
 }
 
 export interface SkillGroup {
@@ -87,7 +89,7 @@ export const CV_EXPERIENCE_ENTRIES: readonly ExperienceEntry[] = [
 export const CV_FLAGSHIP_PROJECTS: readonly FlagshipProjectEntry[] = [
   {
     id: 'finance-app',
-    title: 'Finance App — Couples Planning & Local-First AI Copilot',
+    title: 'Cadence — Couples Financial Planning & Local-First AI Copilot',
     tag: 'Personal',
     stack: 'React Native · Expo 55 · NestJS 11 · PostgreSQL 17 · Ollama / Gemma 4',
     summary:
@@ -97,6 +99,8 @@ export const CV_FLAGSHIP_PROJECTS: readonly FlagshipProjectEntry[] = [
     ],
     linkUrl: 'https://github.com/Eduardo-byte/finance-app',
     linkLabel: 'github.com/Eduardo-byte/finance-app',
+    downloadUrl: 'https://ed-cv-project-microservice.onrender.com/api/v1/downloads/cadence.apk',
+    downloadLabel: 'Download Android App (APK)',
   },
   {
     id: 'fleet-routing-microservice',

@@ -8,16 +8,25 @@ import {
   ChevronDown,
   Clock,
   Code2,
+  Download,
   ExternalLink,
   Github,
   Globe,
   Lock,
+  Smartphone,
   Star,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatMetricLabel, formatProjectPeriod, isSafeHttpUrl } from '@/lib/utils';
+import {
+  extractDownloadFilename,
+  formatMetricLabel,
+  formatProjectPeriod,
+  isApkDownloadUrl,
+  isSafeHttpUrl,
+  resolveProjectDownloadUrl,
+} from '@/lib/utils';
 import {
   PROJECT_STATUS_LABELS,
   PROJECT_TYPE_LABELS,
@@ -77,7 +86,12 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
 
   const periodLabel = formatProjectPeriod(project.startDate, project.endDate);
   const safeGithubUrl = isSafeHttpUrl(project.githubUrl) ? project.githubUrl : null;
-  const safeLiveUrl = isSafeHttpUrl(project.liveUrl) ? project.liveUrl : null;
+  const isApkLiveLink = isApkDownloadUrl(project.liveUrl);
+  const safeLiveUrl = isApkLiveLink
+    ? resolveProjectDownloadUrl(project.liveUrl)
+    : isSafeHttpUrl(project.liveUrl)
+      ? project.liveUrl
+      : null;
   const safeImageUrl = isSafeHttpUrl(project.imageUrl) ? project.imageUrl : null;
   const metricEntries = Object.entries(project.metrics ?? {}).slice(0, 4);
 
@@ -194,15 +208,27 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
         <CardFooter className="flex-wrap justify-between gap-2.5">
           {safeGithubUrl || safeLiveUrl ? (
             <div className="flex flex-wrap items-center gap-2.5">
-              {safeLiveUrl && (
-                <Button asChild size="sm" className="gap-1.5">
-                  <a href={safeLiveUrl} target="_blank" rel="noopener noreferrer">
-                    <Globe size={14} aria-hidden="true" />
-                    <span>Live Demo</span>
-                    <ExternalLink size={12} aria-hidden="true" />
-                  </a>
-                </Button>
-              )}
+              {safeLiveUrl &&
+                (isApkLiveLink ? (
+                  <Button asChild size="sm" className="gap-1.5">
+                    <a
+                      href={safeLiveUrl}
+                      download={extractDownloadFilename(safeLiveUrl)}
+                    >
+                      <Smartphone size={14} aria-hidden="true" />
+                      <span>Download App (APK)</span>
+                      <Download size={12} aria-hidden="true" />
+                    </a>
+                  </Button>
+                ) : (
+                  <Button asChild size="sm" className="gap-1.5">
+                    <a href={safeLiveUrl} target="_blank" rel="noopener noreferrer">
+                      <Globe size={14} aria-hidden="true" />
+                      <span>Live Demo</span>
+                      <ExternalLink size={12} aria-hidden="true" />
+                    </a>
+                  </Button>
+                ))}
 
               {safeGithubUrl && (
                 <Button asChild variant="outline" size="sm" className="gap-1.5">

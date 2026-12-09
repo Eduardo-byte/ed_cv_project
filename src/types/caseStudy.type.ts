@@ -11,13 +11,13 @@ export interface ProjectCaseStudyDetail {
 }
 
 interface CaseStudyMatcher {
-  matchTerm: string;
+  matchTerms: readonly string[];
   detail: ProjectCaseStudyDetail;
 }
 
 const FLAGSHIP_CASE_STUDIES: readonly CaseStudyMatcher[] = [
   {
-    matchTerm: 'finance app',
+    matchTerms: ['cadence', 'finance app'],
     detail: {
       problemStatement:
         'Couples and individuals struggle to answer one daily question with confidence: "How much can I safely spend before next payday without breaking joint bills, debt payoff plans, or savings goals?" Standard expense trackers look backward rather than forecasting forward deterministically.',
@@ -51,7 +51,7 @@ const FLAGSHIP_CASE_STUDIES: readonly CaseStudyMatcher[] = [
     },
   },
   {
-    matchTerm: 'fleet routing & maps microservice',
+    matchTerms: ['fleet routing & maps microservice'],
     detail: {
       problemStatement:
         'Multiple commercial logistics backends needed high-volume Vehicle Routing Problem (VRP) solving, continuous road polylines, and geocoding without duplicating Google Maps billing logic or leaking cross-tenant API usage.',
@@ -85,7 +85,7 @@ const FLAGSHIP_CASE_STUDIES: readonly CaseStudyMatcher[] = [
     },
   },
   {
-    matchTerm: 'uk recycling operations',
+    matchTerms: ['uk recycling operations'],
     detail: {
       problemStatement:
         'Managing 20+ Household Recycling Centres and transfer stations across UK regions required coordinating HGV vehicle-to-container physics, ADR hazardous-waste driver certifications, tipping hours, and paper-free daily site inspections.',
@@ -119,7 +119,7 @@ const FLAGSHIP_CASE_STUDIES: readonly CaseStudyMatcher[] = [
     },
   },
   {
-    matchTerm: 'voice ai legal intake',
+    matchTerms: ['voice ai legal intake'],
     detail: {
       problemStatement:
         'A UK SRA-regulated commercial law firm needed an accessible 24/7 Voice & Text legal intake assistant capable of natural real-time consultations, multilingual audit logs, strict prompt-injection defense, and exact voice-duration billing.',
@@ -153,7 +153,7 @@ const FLAGSHIP_CASE_STUDIES: readonly CaseStudyMatcher[] = [
     },
   },
   {
-    matchTerm: 'commercial waste fleet optimization',
+    matchTerms: ['commercial waste fleet optimization'],
     detail: {
       problemStatement:
         'A commercial waste operator running 30+ active trade rounds and a 50+ HGV fleet across 5,000+ customer sites needed instant CRM webhook ingestion, multi-depot route optimization, and a way to turn active collection corridors into new B2B sales leads.',
@@ -187,7 +187,7 @@ const FLAGSHIP_CASE_STUDIES: readonly CaseStudyMatcher[] = [
     },
   },
   {
-    matchTerm: 'cv website & portfolio',
+    matchTerms: ['cv website & portfolio'],
     detail: {
       problemStatement:
         'Needed a fast, secure, production-grade personal portfolio and interactive CV platform demonstrating real full-stack NestJS 11 + React 19 + Supabase RLS engineering rather than a static template.',
@@ -225,7 +225,7 @@ const FLAGSHIP_CASE_STUDIES: readonly CaseStudyMatcher[] = [
 export function getCaseStudyDetails(projectTitle: string): ProjectCaseStudyDetail | null {
   const normalizedTitle = projectTitle.toLowerCase();
   const match = FLAGSHIP_CASE_STUDIES.find((entry) =>
-    normalizedTitle.includes(entry.matchTerm),
+    entry.matchTerms.some((term) => normalizedTitle.includes(term)),
   );
   return match?.detail ?? null;
 }

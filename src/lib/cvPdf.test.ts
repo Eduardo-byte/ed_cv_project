@@ -85,7 +85,7 @@ describe('cvPdf', () => {
       expect.any(Number),
     );
     expect(mockText).toHaveBeenCalledWith(
-      'Finance App — Couples Planning & Local-First AI Copilot',
+      'Cadence — Couples Financial Planning & Local-First AI Copilot',
       expect.any(Number),
       expect.any(Number),
     );

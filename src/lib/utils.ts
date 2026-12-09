@@ -92,6 +92,47 @@ export function formatMetricLabel(key: string): string {
     .join(' ');
 }
 
+export function isApkDownloadUrl(url: string | null | undefined): boolean {
+  if (!isSafeHttpUrl(url)) return false;
+  try {
+    return new URL(url).pathname.toLowerCase().endsWith('.apk');
+  } catch {
+    return false;
+  }
+}
+
+export function extractDownloadFilename(url: string): string {
+  try {
+    const lastSegment = new URL(url).pathname.split('/').filter(Boolean).pop();
+    return lastSegment || 'app.apk';
+  } catch {
+    return 'app.apk';
+  }
+}
+
+export function resolveProjectDownloadUrl(
+  url: string | null | undefined,
+  backendBaseUrl: string | undefined = import.meta.env.VITE_BACKEND_URL,
+): string | null {
+  if (!isSafeHttpUrl(url)) return null;
+  if (!backendBaseUrl) return url;
+
+  try {
+    const parsedUrl = new URL(url);
+    const downloadsMarker = '/downloads/';
+    const downloadsIndex = parsedUrl.pathname.toLowerCase().indexOf(downloadsMarker);
+    if (downloadsIndex === -1) return url;
+
+    const normalizedBackend = backendBaseUrl.trim().replace(/\/+$/, '');
+    if (!isSafeHttpUrl(normalizedBackend)) return url;
+
+    const relativeDownloadPath = parsedUrl.pathname.slice(downloadsIndex);
+    return `${normalizedBackend}${relativeDownloadPath}`;
+  } catch {
+    return url;
+  }
+}
+
 export function scrollToSection(sectionId: string, headerOffset = 80): boolean {
   const target = document.getElementById(sectionId);
   if (!target) return false;

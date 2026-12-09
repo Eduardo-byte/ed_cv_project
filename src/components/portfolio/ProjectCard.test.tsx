@@ -78,4 +78,19 @@ describe('ProjectCard', () => {
     );
     expect(handleInspect).toHaveBeenCalledWith(SAMPLE_PROJECT);
   });
+
+  it('renders a Download App (APK) button with download attribute for .apk liveUrl projects', () => {
+    const cadenceProject: Project = {
+      ...SAMPLE_PROJECT,
+      title: 'Cadence — Couples Financial Planning & Local-First AI Copilot',
+      liveUrl: 'https://ed-cv-project-microservice.onrender.com/api/v1/downloads/cadence.apk',
+    };
+
+    render(<ProjectCard project={cadenceProject} />);
+
+    const downloadLink = screen.getByRole('link', { name: /download app \(apk\)/i });
+    expect(downloadLink).toHaveAttribute('download', 'cadence.apk');
+    expect(downloadLink.getAttribute('href')).toContain('/downloads/cadence.apk');
+    expect(screen.queryByRole('link', { name: /live demo/i })).not.toBeInTheDocument();
+  });
 });
