@@ -614,6 +614,39 @@ Chronological log of completed frontend milestones for the CV & Portfolio Platfo
    - Sign in at `/auth/login` as `edbrito.luis@gmail.com` and click **Messages** in the left dashboard sidebar.
    - Confirm your test inquiry appears in the left list with sender name, subject, date, and delivery badge (`Emailed` / `Saved`), click it to read the full body on the right, test filtering with the search box, click **Reply via Email**, and test deleting the test message via the **Delete** confirmation modal.
 
+---
+
+## 2026-12-09 — Feature: Cadence Branding & Android App (`.apk`) Download Buttons
+
+### What Changed
+- **APK Download URL Helpers (`src/lib/utils.ts` + `src/lib/utils.test.ts`):**
+  - Added `isApkDownloadUrl`, `extractDownloadFilename`, and `resolveProjectDownloadUrl` so `.apk` URLs safely validate `http(s):`, extract clean filenames (`cadence.apk`), and automatically point `/downloads/*` links at `VITE_BACKEND_URL` (working seamlessly in both local dev on `:3001` and Render production).
+- **Download App (APK) CTAs Across Portfolio & CV:**
+  - Updated `src/components/portfolio/ProjectCard.tsx`, `src/components/portfolio/FeaturedProjectsSection.tsx`, and `src/components/portfolio/ProjectCaseStudyModal.tsx` to render a primary **`Download App (APK)`** button (`Smartphone` + `Download` icons, `download="cadence.apk"`) instead of generic `"Live Demo"` whenever a project's `liveUrl` is a safe `.apk` download.
+  - Updated `src/types/cv.type.ts`, `src/components/cv/CvWebDocument.tsx`, and `src/types/caseStudy.type.ts` to showcase **`Cadence — Couples Financial Planning & Local-First AI Copilot`** with an inline emerald **`Download Android App (APK)`** chip on `/cv` and full Case Study matcher support for `'cadence'`.
+- **Automated Tests:**
+  - Extended `src/lib/utils.test.ts` (11 tests), `src/components/portfolio/ProjectCard.test.tsx` (4 tests), `src/lib/cvPdf.test.ts` (4 tests), and `src/pages/CVPreview.test.tsx` (4 tests).
+
+### Verification Performed
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (104 files).
+- `npm run test` (`vitest run`): **22 test files passed, 80 tests passed**.
+- `npm run build` (`tsc -b && vite build`): **0 errors**.
+- **Live Chrome QA (`http://localhost:5173/`, `/projects`, `/cv` at `1440×900` & `390×844`):**
+  - Confirmed **Cadence — Couples Financial Planning & Local-First AI Copilot** renders cleanly at the top of Home Featured Systems, `/projects`, and `/cv`.
+  - Confirmed **`Download App (APK)`** (`href="http://localhost:3001/api/v1/downloads/cadence.apk"`, `download="cadence.apk"`) renders cleanly across Home, `/projects`, the Cadence Case Study drawer (with its 4-stage Local-First AI flow and `AI Tiers` metric), and `/cv` (`Download Android App (APK)`).
+  - **0 JS errors**, **0 CSP violations**, **0 failed requests**, **0 horizontal overflow**.
+
+### Backend Impact
+- Consumes the new `@Public() GET /api/v1/downloads/cadence.apk` streaming endpoint in `ed-cv-project-microservice` and the updated live Supabase project row (`20261209000000_update_cadence_project_and_apk.sql`).
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Open `http://localhost:5173/` (or `https://ed-cv-project.onrender.com/` once pushed) and scroll to **Selected Flagship Systems**:
+   - Confirm the first flagship card is titled **`Cadence — Couples Financial Planning & Local-First AI Copilot`** and displays **`Download App (APK)`** beside **Source** and **Case Study**.
+   - Click **`Download App (APK)`** and verify your browser downloads **`cadence.apk`** (~78 MB) cleanly.
+2. Click **Case Study** on **Cadence** and confirm the slide-over drawer shows the 4-stage Local-First AI Architecture Flow, `AI Tiers` metric, and the **`Download App (APK)`** button in the drawer footer.
+3. Open `/projects` and `/cv` and confirm **Cadence** displays its **`Download App (APK)`** / **`Download Android App (APK)`** download button cleanly on both desktop and mobile widths.
+
+
 
 
 
