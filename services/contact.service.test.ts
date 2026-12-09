@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { publicFetch } from './auth';
-import { sendContactMessage } from './contact.service';
+import { authFetch, publicFetch } from './auth';
+import {
+  deleteContactMessage,
+  getContactMessages,
+  sendContactMessage,
+} from './contact.service';
 
 vi.mock('./auth', () => ({
+  authFetch: vi.fn(),
   publicFetch: vi.fn(),
 }));
 
@@ -61,5 +66,34 @@ describe('contact.service', () => {
     ).rejects.toThrow('Your message looks like spam');
 
     expect(publicFetch).not.toHaveBeenCalled();
+  });
+
+  it('fetches and deletes admin contact messages via authFetch', async () => {
+    const sample = [
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        name: 'Jane',
+        email: 'jane@example.com',
+        subject: 'Hello',
+        message: 'Testing inbox.',
+        emailDelivered: true,
+        deliveryProvider: 'resend' as const,
+        createdAt: '2026-12-09T10:00:00.000Z',
+      },
+    ];
+    vi.mocked(authFetch).mockResolvedValueOnce(sample);
+    vi.mocked(authFetch).mockResolvedValueOnce({ success: true, message: 'Message deleted.' });
+
+    await expect(getContactMessages()).resolves.toEqual(sample);
+    await expect(deleteContactMessage('11111111-1111-4111-8111-111111111111')).resolves.toEqual({
+      success: true,
+      message: 'Message deleted.',
+    });
+    expect(authFetch).toHaveBeenNthCalledWith(1, '/contact/messages');
+    expect(authFetch).toHaveBeenNthCalledWith(
+      2,
+      '/contact/messages/11111111-1111-4111-8111-111111111111',
+      { method: 'DELETE' },
+    );
   });
 });

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Briefcase, Code2, Download, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Briefcase, Code2, Download, FileText, MapPin, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -103,11 +103,18 @@ export function HeroSection() {
                 {PROFILE_INFO.tagline}
               </p>
 
-              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:justify-center md:justify-start">
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:justify-center md:justify-start">
                 <Button asChild size="lg" className="gap-2">
                   <Link to={PORTFOLIO_ROUTES.PROJECTS}>
                     <span>View Projects</span>
                     <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </Button>
+
+                <Button asChild variant="outline" size="lg" className="gap-2">
+                  <Link to={PORTFOLIO_ROUTES.CV}>
+                    <FileText size={16} aria-hidden="true" />
+                    <span>Preview CV</span>
                   </Link>
                 </Button>
 

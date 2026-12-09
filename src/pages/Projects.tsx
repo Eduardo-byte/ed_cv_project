@@ -18,6 +18,7 @@ import {
 import { PortfolioFooter } from '@/components/portfolio/PortfolioFooter';
 import { PortfolioHeader } from '@/components/portfolio/PortfolioHeader';
 import { ProjectCard } from '@/components/portfolio/ProjectCard';
+import { ProjectCaseStudyModal } from '@/components/portfolio/ProjectCaseStudyModal';
 import {
   ProjectFilters,
   type ProjectStatusFilter,
@@ -64,6 +65,7 @@ export function Projects({ isAuthenticated = false }: ProjectsProps) {
   const [selectedType, setSelectedType] = useState<ProjectTypeFilter>('all');
   const [selectedStatus, setSelectedStatus] = useState<ProjectStatusFilter>('all');
   const [featuredOnly, setFeaturedOnly] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const activeRequestRef = useRef(0);
 
@@ -307,7 +309,11 @@ export function Projects({ isAuthenticated = false }: ProjectsProps) {
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {filteredProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  onInspect={setSelectedProject}
+                />
               ))}
             </div>
           )}
@@ -315,6 +321,10 @@ export function Projects({ isAuthenticated = false }: ProjectsProps) {
       </main>
 
       <PortfolioFooter isAuthenticated={isAuthenticated} />
+      <ProjectCaseStudyModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 }

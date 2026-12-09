@@ -15,6 +15,30 @@ export interface ContactPayload {
   message: string;
 }
 
+export const CONTACT_DELIVERY_PROVIDERS = [
+  'resend',
+  'smtp',
+  'supabase_only',
+  'none',
+] as const;
+export type ContactDeliveryProvider = (typeof CONTACT_DELIVERY_PROVIDERS)[number];
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  emailDelivered: boolean;
+  deliveryProvider: ContactDeliveryProvider;
+  createdAt: string;
+}
+
+export interface DeleteContactMessageResponse {
+  success: true;
+  message: string;
+}
+
 export interface ContactResponse {
   success: true;
   message: string;

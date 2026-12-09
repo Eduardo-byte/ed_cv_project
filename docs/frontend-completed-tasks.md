@@ -388,3 +388,235 @@ Chronological log of completed frontend milestones for the CV & Portfolio Platfo
    - *"Any quick tip for NestJS + Supabase security?"* → confirm she gives practical coding advice and mentions Eduardo can help build it.
 5. Open Chrome DevTools → **Console** and confirm there are **zero Content-Security-Policy (CSP) errors**.
 
+---
+
+## 2026-12-09 — CV Enhancement Task 1: Dedicated `/cv` Interactive Web CV & Live PDF Preview Page
+
+### What Changed
+- **Single Source of Truth for CV Content:**
+  - Created `src/types/cv.type.ts` extracting all executive CV types and data constants (`CV_KPI_HIGHLIGHTS`, `CV_EXPERIENCE_ENTRIES`, `CV_FLAGSHIP_PROJECTS`, `CV_SKILL_GROUPS`, `CV_CORE_PROFICIENCIES`, `CV_LANGUAGES`, `CV_EDUCATION_ENTRIES`, `CV_ENGINEERING_STANDARDS`) so the web CV and generated 2-page PDF always stay 100% synchronized.
+  - Updated `src/lib/cvPdf.ts` to import directly from `src/types/cv.type.ts` and exported `createGeneratedCVBlob()` for lazy in-browser PDF previews.
+- **Modular `/cv` Route & Components:**
+  - Created `src/components/cv/CvSidebar.tsx` (Technical Stack pills, Core Strengths accessible `role="progressbar"` bars, Education, Languages, Engineering Standards).
+  - Created `src/components/cv/CvWebDocument.tsx` (Obsidian Studio Executive Web CV sheet with portrait halo, 4 KPI tiles, Executive Profile, vertical-timeline Employment History, 6 Flagship Projects with NDA-safe badges and validated `isSafeHttpUrl` links, and clean `print:` utility classes).
+  - Created `src/components/cv/CvPdfViewer.tsx` (lazy live `Blob` PDF preview inside a scrollable `<iframe title="Eduardo Brito Executive CV PDF Preview">` with explicit loading, error + retry, Open in New Tab fallback, Download PDF button, and `URL.revokeObjectURL` cleanup).
+  - Created `src/pages/CVPreview.tsx` composing `PortfolioHeader`, accessible view-mode tabs (`Interactive CV` / `Live PDF Preview` with `role="tablist"`, `aria-selected`, non-color bottom underline indicator, and keyboard `ArrowLeft`/`ArrowRight`/`Home`/`End` support), `Print` + `Download PDF` actions, unique `document.title` (`CV & Resume | Eduardo Brito`), and `PortfolioFooter`.
+- **Routing, Navigation & Hardened CSP:**
+  - Added `CV: '/cv'` to `PORTFOLIO_ROUTES` (`src/types/portfolio.type.ts`), registered `/cv` in `src/App.tsx`, added **CV** link to `PortfolioHeader.tsx` & `PortfolioFooter.tsx`, and added **Preview CV** CTA button to `HeroSection.tsx`.
+  - Added `frame-src 'self' blob:;` to `index.html` `<meta http-equiv="Content-Security-Policy">` so the client-generated `blob:` PDF preview renders with zero CSP violations.
+- **Automated Tests:**
+  - Extended `src/lib/cvPdf.test.ts` (4 tests, adding `createGeneratedCVBlob()` verification) and created `src/pages/CVPreview.test.tsx` (4 tests covering Web CV rendering, keyboard tab navigation, live `blob:` iframe + `URL.revokeObjectURL` cleanup, retryable error state, and Download PDF).
+
+### Verification Performed
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (87 files).
+- `npm run test` (`vitest run`): **15 test files passed, 58 tests passed**.
+- `npm run build` (`tsc -b && vite build`): **0 errors**.
+- **Live Chrome Production Preview QA (`http://localhost:4173`):**
+  - Desktop (`1440×900`): Confirmed uniform Hero CTA row (`View Projects`, `Preview CV`, `Download CV`), header **CV** active state (`aria-current="page"`), `document.title = "CV & Resume | Eduardo Brito"`, crisp portrait & 2-column Interactive CV layout, and live 2-page PDF rendered in Chrome's PDF viewer with **0 CSP violations**, **0 JS errors**, and **0 warnings**.
+  - Mobile (`390×844`): Confirmed clean single-column responsive stacking with `scrollWidth === innerWidth` (**0 horizontal overflow**).
+
+### Backend Impact
+- None. Both the Interactive Web CV and Live PDF Preview run 100% client-side in the browser.
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Run `npm run dev` in `ed_cv_project` and open `http://localhost:5173/` (or push to `main` and open `https://ed-cv-project.onrender.com/`).
+2. On the Home page:
+   - Confirm **CV** appears in the top navigation bar (between **Projects** and **Contact**) and **Preview CV** sits neatly beside **View Projects** and **Download CV** in the Hero card.
+3. Click **Preview CV** (or **CV** in the top nav) to open `/cv`:
+   - Confirm the browser tab title changes to **`CV & Resume | Eduardo Brito`** and **CV** is highlighted in the header.
+   - Scroll through the **Interactive CV** view and verify your circular portrait, 4 KPI tiles (`5+ Years`, `11+ Systems`, `5,000+ Sites`, `Full-Stack TS`), Technical Stack pills, Core Strengths progress bars, Employment History timeline (3 roles), Education, Languages, Engineering Standards, and 6 Flagship Projects all display cleanly.
+4. Click the **Live PDF Preview** tab (or focus **Interactive CV**, press **Right Arrow**, and press **Enter**):
+   - Confirm your actual 2-page A4 Executive PDF loads inside the embedded viewer with zero console or CSP errors.
+   - Click **Open in New Tab** to confirm the PDF opens cleanly in its own browser tab (especially handy on mobile), and click **Download PDF** to verify `Eduardo_Brito_CV.pdf` downloads with the green confirmation toast.
+5. Click **Print** (in the top card) to verify the browser print dialog previews a clean printable CV without the site header, footer, or toolbar buttons.
+6. Test on a mobile screen width (or Chrome DevTools mobile emulation at `390px`) to confirm everything stacks cleanly with zero horizontal scrolling.
+
+---
+
+## 2026-12-09 — CV Enhancement Task 2: Featured Flagship Projects Preview Strip on Home (`/`)
+
+### What Changed
+- **Shared Metric Formatting Utility:**
+  - Extracted `formatMetricLabel(key: string): string` into `src/lib/utils.ts` and replaced the private copy in `src/components/portfolio/ProjectCard.tsx` (eliminating duplication across both project cards).
+  - Added unit tests for `formatMetricLabel` in `src/lib/utils.test.ts`.
+- **Presentational Featured Showcase Component:**
+  - Created `src/components/portfolio/FeaturedProjectsSection.tsx` displaying a responsive 3-column flagship showcase directly on `/` with live stats pill (`11 Live Systems · 9 Completed`), dynamic **`View all N projects`** CTA linking to `/projects`, type-colored top accent bars, clamped summaries, up to 2 impact metric tiles per card, up to 4 tech chips + `+N more` overflow badge, safe external links (`isSafeHttpUrl`) vs NDA-safe private enterprise badge, and explicit **loading** (3 pulsing skeleton cards), **retryable error**, and **empty** UI states.
+- **Route-Level Data Wiring:**
+  - Updated `src/pages/Home.tsx` to load `getFeaturedProjects(3)` and `getProjectStats()` in parallel with stale-request cancellation (`activeRequestRef`), explicit retry error toasting (`toast.error`), and zero synchronous `setState` inside `useEffect` (0 `oxlint` warnings).
+  - Placed `<FeaturedProjectsSection />` directly below `<HeroSection />` so visitors immediately see real production work within the first scroll.
+- **Automated Tests:**
+  - Created `src/components/portfolio/FeaturedProjectsSection.test.tsx` (4 tests covering loading skeletons, retryable error alert, empty state, metric tiles, `+N more` tech pill, safe link rendering, and `javascript:` URL blocking).
+  - Updated `src/pages/Home.test.tsx` (2 tests verifying live featured project loading, Preview CV `/cv` link, and retry failure toast).
+
+### Verification Performed
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (89 files).
+- `npm run test` (`vitest run`): **16 test files passed, 64 tests passed**.
+- `npm run build` (`tsc -b && vite build`): **0 errors**.
+- **Live Chrome QA against local NestJS (`:3001`) + Supabase (`http://localhost:5173/`):**
+  - `GET /api/v1/projects/featured?limit=3` and `GET /api/v1/projects/stats` returned `200 OK`.
+  - Desktop (`1440×900`): All 3 top flagship cards (**Finance App**, **Multi-Tenant Fleet Routing & Maps Microservice**, **UK Recycling Operations & AI Transport Dispatch Platform**) aligned at identical heights (`368×477px`) with `11 Live Systems · 9 Completed`, `View all 11 projects` navigating cleanly to `/projects`, **0 overlaps**, **0 horizontal overflow**, **0 CSP violations**, and **0 JS/network errors**.
+  - Mobile (`390×844`): Clean single-column vertical stack with **0 overlaps** and **0 horizontal overflow**.
+
+### Backend Impact
+- None. Reuses the existing public `GET /api/v1/projects/featured?limit=3` and `GET /api/v1/projects/stats` endpoints in `ed-cv-project-microservice`.
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Ensure your local NestJS backend (`http://localhost:3001`) and frontend (`http://localhost:5173`) are running (or deploy `ed_cv_project` to Render and open `https://ed-cv-project.onrender.com/`).
+2. Open `/` and scroll just below the Hero card to the new **Selected Flagship Systems** section:
+   - Confirm the live badge displays **`11 Live Systems · 9 Completed`** and the top-right button reads **`View all 11 projects`**.
+   - Confirm your top **3 flagship projects** appear side-by-side on desktop (with equal card heights, impact metric tiles, tech stack badges + `+N more`, a working **Source** button on Finance App, and **Private enterprise case study** lock labels on NDA enterprise systems).
+3. Click **`View all 11 projects`** and confirm it takes you smoothly to `/projects` showing all 11 builds.
+4. Resize the browser to mobile width (`~390px`) on `/` and confirm the 3 featured cards stack cleanly into a single column with zero horizontal scrolling.
+5. *(Optional error-state check)* Temporarily stop the backend and refresh `/` — confirm a clean plain-English error card appears with **Try Again** and **Open Projects Page** buttons instead of a blank or broken section.
+
+---
+
+## 2026-12-09 — CV Enhancement Task 3: Interactive Experience Timeline, Education, Languages, Engineering Standards & Instant Route `ScrollToTop`
+
+### What Changed
+- **Interactive Experience Timeline (`src/components/portfolio/ExperienceTimeline.tsx`):**
+  - Replaced the legacy 1-line company list with a full vertical experience timeline backed by `CV_EXPERIENCE_ENTRIES` (`src/types/cv.type.ts`), keeping `/` 100% synchronized with `/cv` and the generated PDF.
+  - Built using native non-exclusive `<details>` / `<summary>` disclosures (no heading elements inside `<summary>`, chevron positioned directly beside the role title with motion-safe rotation, mobile-friendly stacked date badges, current role **Olivia Network AI** open by default) plus a synchronized **Expand all / Collapse all** button (`aria-expanded`).
+- **Education, Languages & Engineering Standards (`src/components/portfolio/EngineeringStandardsStrip.tsx`):**
+  - Added balanced **Education & Certifications** (`CV_EDUCATION_ENTRIES`) and **Spoken Languages** (`CV_LANGUAGES`) cards plus a 4-pillar **Engineering Standards** (*How I Build*) strip (`Security & RLS First`, `Layered TypeScript`, `Automated Testing`, `Pino Observability`).
+- **Upgraded `AboutSection` & Instant Route `ScrollToTop`:**
+  - Updated `src/components/portfolio/AboutSection.tsx` to include a direct **Full Interactive CV** link (`/cv`) in the Engineering Overview card and compose `<ExperienceTimeline />` and `<EngineeringStandardsStrip />`.
+  - Added `<ScrollToTop />` (`useLayoutEffect` + `window.scrollTo({ top: 0, left: 0, behavior: 'instant' })`) to `src/App.tsx` so navigating between routes from a scrolled page (e.g., `/#about` → `/cv` or `/projects`) snaps instantly to the top without fighting `html { scroll-behavior: smooth }`.
+- **Automated Tests:**
+  - Created `src/components/portfolio/AboutSection.test.tsx` (2 tests covering Engineering Overview, `/cv` link, Education, Languages, Engineering Standards, initial expanded current role, individual `<details>` toggle, and synchronized **Expand all / Collapse all** state).
+
+### Verification Performed
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (92 files).
+- `npm run test` (`vitest run`): **17 test files passed, 66 tests passed**.
+- `npm run build` (`tsc -b && vite build`): **0 errors**.
+- **Live Chrome QA (`http://localhost:5173/`):**
+  - Desktop (`1440×900`): Verified all 3 experience entries, initial expanded current role, **Expand all** / **Collapse all** & single-item toggle behavior, Education, Languages, 4-pillar Engineering Standards, **0 DOM overlaps**, **0 horizontal overflow**, **0 CSP violations**, and **0 JS/network errors**.
+  - Route transition QA: Clicking **Full Interactive CV** while scrolled down at `#about` (`scrollY: 2413`) snapped instantaneously to `scrollY: 0` on `/cv`.
+  - Mobile (`390×844`): Clean single-column stacking, readable uncramped role titles with date pills stacked underneath, and **0 horizontal overflow**.
+
+### Backend Impact
+- None. All timeline, education, languages, and standards data reuse the client-side single source of truth in `src/types/cv.type.ts`.
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Open `http://localhost:5173/` (or your deployed Render URL once pushed) and scroll down to the **About Me** section.
+2. Inspect the **Experience Timeline** card on the right:
+   - Confirm **Full Stack Software Developer · Olivia Network AI (`Aug 2023 - Present`)** starts expanded showing your 5 key achievements, while **Profit Quant** and **WiseGuys Protection Ltd** start neatly collapsed.
+   - Click **Expand all** and confirm all 3 roles open together and the button switches to **Collapse all**; click any single role header to close just that role and confirm the button flips back to **Expand all**.
+3. Scroll slightly further inside **About Me** and confirm **Education & Certifications**, **Spoken Languages** (`English · Fluent`, `Portuguese · Native`, `Spanish · Conversational`), and the 4 **Engineering Standards** cards display cleanly.
+4. Click **Full Interactive CV** inside the Engineering Overview card while scrolled down on `/` — confirm `/cv` opens instantaneously at the very top of the page (no awkward scrolling animation from the middle of the page).
+5. Resize your browser window to phone width (`~390px`) on `/#about` and confirm all cards stack cleanly with readable job titles, neatly stacked dates, and zero horizontal scrolling.
+
+---
+
+## 2026-12-09 — CV Enhancement Task 4: Project Case-Study Detail Drawer (Native `<dialog>`)
+
+### What Changed
+- **Architecture & Engineering Case-Study Registry (`src/types/caseStudy.type.ts`):**
+  - Added typed `ArchitectureStage` and `ProjectCaseStudyDetail` plus `getCaseStudyDetails(projectTitle)` providing **Problem & Business Context**, 4-stage **Architecture Flow** pipelines, and **Key Engineering Decisions** for all 6 flagship builds (Finance App, Multi-Tenant Fleet Routing & Maps Microservice, UK Recycling Operations & AI Transport Dispatch, Voice AI Legal Intake & CRM, Commercial Waste Fleet Optimization & B2B Prospect Radar, CV Website & Portfolio v2), with graceful fallback to live Supabase fields for any other or newly added projects.
+- **Native Modal `<dialog>` Slide-Over Drawer (`src/components/portfolio/ProjectCaseStudyModal.tsx`):**
+  - Built a right-anchored Obsidian Studio slide-over using native `<dialog>` opened via `showModal()`, `closedby="any"` + pointer-outside light-dismiss fallback for Safari, `aria-labelledby`, `<h1>` dialog title, `autoFocus` Close button, sticky header & footer, full formatted metric tiles, 4-stage visual Architecture Flow grid, Key Engineering Decisions, full Key Capabilities & Tech Stack, safe external links (`isSafeHttpUrl`) vs NDA-safe confidentiality notice, and a **"Discuss a similar build"** CTA linking to `/#contact`.
+- **Wired Across `/` Home & `/projects`:**
+  - Added disambiguated **Case Study** buttons (`aria-label="Case Study: <title>"`) to `src/components/portfolio/ProjectCard.tsx` and `src/components/portfolio/FeaturedProjectsSection.tsx`, wired cleanly to `<ProjectCaseStudyModal />` in `src/pages/Projects.tsx` and `src/pages/Home.tsx`.
+- **Automated Tests:**
+  - Created `src/components/portfolio/ProjectCaseStudyModal.test.tsx` (2 tests verifying native `showModal()`, enriched NDA architecture flow & engineering decisions, custom project fallback, `javascript:` URL blocking, close handling, and `/#contact` CTA) and extended `src/components/portfolio/ProjectCard.test.tsx` (3 tests).
+
+### Verification Performed
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (95 files).
+- `npm run test` (`vitest run`): **18 test files passed, 69 tests passed**.
+- `npm run build` (`tsc -b && vite build`): **0 errors**.
+- **Live Chrome QA (`http://localhost:5173/` and `http://localhost:5173/projects`):**
+  - Desktop (`1440×900`): Verified right-anchored modal `<dialog>` (`672×900px`) with blurred backdrop across **Multi-Tenant Fleet Routing & Maps Microservice**, **Voice AI Legal Intake & CRM**, and **Finance App** — 4-stage Architecture Flow rendered with **0 overlaps**, and all 3 dismissal paths (`Escape`, Close `X`, backdrop click) closed cleanly and restored focus to the originating button.
+  - Mobile (`390×844`): Drawer spanned full `390px` width cleanly with sticky header/footer, smooth internal scroll, and **0 horizontal overflow**.
+  - **0 JS errors**, **0 console warnings**, **0 CSP violations**, **0 failed requests**.
+
+### Backend Impact
+- None. Uses the existing live project payloads from `GET /api/v1/projects` and `GET /api/v1/projects/featured`.
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Open `http://localhost:5173/` and scroll to **Selected Flagship Systems**, or open `http://localhost:5173/projects`.
+2. Click **Case Study** on **Multi-Tenant Fleet Routing & Maps Microservice** (or **Voice AI Legal Intake & CRM Platform**):
+   - Confirm a sleek right-side drawer slides over a blurred dark backdrop showing the full **System Overview**, **Impact Metrics**, **Problem & Business Context**, 4-step **Architecture Flow**, **Key Engineering Decisions**, **Key Capabilities**, full **Technology Stack**, and the NDA-safe footer badge beside **Discuss a similar build**.
+3. Test all 3 ways to close the drawer:
+   - Press **`Escape`** on your keyboard,
+   - Open another card's **Case Study** and click the **`X`** button in the top right,
+   - Open **Finance App**'s **Case Study** and click outside on the blurred left backdrop.
+4. Click **Discuss a similar build** inside any Case Study drawer and confirm it closes the drawer and scrolls straight to the **Get In Touch** contact form on `/`.
+5. Resize your browser to phone width (`~390px`) and open a Case Study drawer — confirm it fits cleanly edge-to-edge with smooth scrolling inside and zero horizontal overflow.
+
+---
+
+## 2026-12-09 — CV Polish: Removed Education & Certifications Across Home, `/cv`, and Executive PDF
+
+### What Changed
+- **Shared CV Data (`src/types/cv.type.ts`):** Removed `EducationEntry` and `CV_EDUCATION_ENTRIES`.
+- **Home Page (`src/components/portfolio/EngineeringStandardsStrip.tsx`):** Removed the **Education & Certifications** card and expanded **Spoken Languages** into a clean full-width 3-column row (`English · Fluent`, `Portuguese · Native`, `Spanish · Conversational`) above the 4-pillar **Engineering Standards** grid.
+- **Interactive `/cv` Page (`src/components/cv/CvSidebar.tsx`):** Removed the **Education** card from the CV sidebar so the focus stays on **Technical Stack**, **Core Strengths**, **Languages**, and **Engineering Standards**.
+- **Executive 2-Page PDF (`src/lib/cvPdf.ts`):** Removed the Page 2 **Education** block and added a crisp **Availability** card below **Languages** and **Engineering Standards** to keep Page 2 visually balanced.
+- **Automated Tests:** Updated `src/components/portfolio/AboutSection.test.tsx` and `src/pages/CVPreview.test.tsx` to assert Education is no longer rendered.
+
+### Verification Performed
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (95 files).
+- `npm run test` (`vitest run`): **18 test files passed, 69 tests passed**.
+- `npm run build` (`tsc -b && vite build`): **0 errors**.
+- **Live Chrome QA (`http://localhost:5173/#about` and `http://localhost:5173/cv`):**
+  - Confirmed `0` occurrences of `"Education & Certifications"`, `"Zero To Mastery"`, or `"Dom Manuel"` across `/` and `/cv`.
+  - Confirmed clean full-width Spoken Languages row, uniform 4-pillar Engineering Standards grid, 4-card `/cv` sidebar, and clean 2-page PDF preview with **0 CSP violations**, **0 console errors**, and **0 horizontal overflow**.
+
+### Backend Impact
+- None.
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Open `http://localhost:5173/#about` and scroll past the **Experience Timeline**:
+   - Confirm **Education & Certifications** is gone and **Spoken Languages** spans cleanly across 3 balanced pills above the 4 **Engineering Standards** cards.
+2. Open `http://localhost:5173/cv`:
+   - Confirm the left sidebar shows only **Technical Stack**, **Core Strengths**, **Languages**, and **Engineering Standards** (no **Education** card).
+3. Switch to **Live PDF Preview** (or click **Download PDF**) and scroll to Page 2:
+   - Confirm Page 2's sidebar shows **Languages**, **Engineering Standards**, and **Availability** cleanly with no Education section.
+
+---
+
+## 2026-12-09 — CV Enhancement Task 5: Full-Stack Admin Contact Inbox (`/dashboard/messages`), Footer Live API Health Pill, Upwork Links & Acronym Polish
+
+### What Changed
+- **Services, Types & Cached Health Hook:**
+  - Extended `src/types/contact.type.ts` (`ContactMessage`, `ContactDeliveryProvider`, `DeleteContactMessageResponse`) and `services/contact.service.ts` (`getContactMessages`, `deleteContactMessage` via `authFetch`) + `services/contact.service.test.ts`.
+  - Created `services/health.service.ts` (`getApiLiveness`) + `services/health.service.test.ts` and `src/hooks/useApiHealth.ts` + `src/hooks/useApiHealth.test.ts` (session-cached liveness check preventing repeated `/health/live` calls across route transitions).
+  - Updated `src/lib/utils.ts` + `src/lib/utils.test.ts` so `formatMetricLabel` preserves uppercase engineering acronyms (`AI`, `API`, `CRM`, `E2E`, `GBP`, `JWT`, `PDF`, `RLS`, `SRA`, `UI`, `UK`, `URL`, `VRP`, `WAV` — e.g. `ai_tiers` → `AI Tiers`).
+- **Admin Contact Inbox (`/dashboard/messages`):**
+  - Created `src/components/messages/DeleteMessageModal.tsx` (native `<dialog>` focusing **Cancel** by default), `src/components/messages/MessageDetailCard.tsx` (delivery status badge, validated `mailto:` reply CTA, plain-text body, delete button), and `src/pages/DashboardMessages.tsx` + `src/pages/DashboardMessages.test.tsx` (search filter, refresh, 2-pane reader, explicit loading/error/empty/non-admin states).
+  - Registered `/dashboard/messages` in `src/App.tsx`, added `DASHBOARD_MESSAGES` to `src/types/portfolio.type.ts`, and added **Messages** to the admin sidebar in `src/components/DashboardLayout.tsx`.
+- **Footer Live Status Pill & Upwork Profile Links:**
+  - Updated `src/components/portfolio/PortfolioFooter.tsx` + `PortfolioFooter.test.tsx` with a live pulsing green **`API Online · NestJS 11`** status badge (`role="status"`) backed by `useApiHealth()`.
+  - Added Eduardo's **Upwork** freelancer URL to `SOCIAL_PROFILES` (`src/types/portfolio.type.ts`), `src/components/portfolio/SocialLinks.tsx` (Hero + `#contact`), and `src/components/cv/CvWebDocument.tsx` (`/cv` header).
+
+### Verification Performed
+- **Backend (`ed-cv-project-microservice`):** `npm run build` (**0 errors**), `npm test` (**17 suites / 80 tests**), `npm run test:e2e` (**2 suites / 9 tests**).
+- **Frontend (`ed_cv_project`):** `npm run lint` (**0 warnings, 0 errors** on 104 files), `npm run test` (**22 test files / 77 tests passed**), `npm run build` (**0 errors**).
+- **Combined Total:** **166 automated tests passing across both repositories**.
+- **Live Chrome QA (`http://localhost:5173/` & `/cv` & `/dashboard/messages`):**
+  - Verified Upwork link (`target="_blank" rel="noopener noreferrer"`) in Hero, `#contact`, and `/cv` header.
+  - Verified pulsing green **`API Online · NestJS 11`** footer pill (`GET /api/v1/health/live [200]`) across desktop (`1440×900`) and mobile (`390×844`).
+  - Verified **`AI Tiers`** uppercase acronym inside Finance App's Case Study drawer.
+  - Verified `/dashboard/messages` redirects unauthenticated visitors cleanly to `/auth/login`.
+  - **0 JS errors**, **0 CSP violations**, **0 horizontal overflow**.
+
+### Backend Impact
+- Paired with new `@Roles('admin')` `GET /api/v1/contact/messages` and `DELETE /api/v1/contact/messages/:id` endpoints in `ed-cv-project-microservice` (logged in `ed-cv-project-microservice/docs/backend-completed-tasks.md`).
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Ensure both backend (`ed-cv-project-microservice`) and frontend (`ed_cv_project`) are running locally (or pushed to Render).
+2. **Public Polish Checks (`/` and `/cv`):**
+   - On `/`, confirm the **Upwork** icon appears in the Hero social row and the full **Upwork** button appears in **Get In Touch**; click it to verify it opens your Upwork profile in a new tab.
+   - Scroll to the footer on `/` and `/cv` and confirm the pulsing green **`API Online · NestJS 11`** pill displays cleanly.
+   - Open **Case Study** on **Finance App** and confirm the metric tile reads **`AI Tiers`** (uppercase `AI`).
+3. **Admin Contact Inbox (`/dashboard/messages`):**
+   - Submit a test message via the Contact Form on `/`.
+   - Sign in at `/auth/login` as `edbrito.luis@gmail.com` and click **Messages** in the left dashboard sidebar.
+   - Confirm your test inquiry appears in the left list with sender name, subject, date, and delivery badge (`Emailed` / `Saved`), click it to read the full body on the right, test filtering with the search box, click **Reply via Email**, and test deleting the test message via the **Delete** confirmation modal.
+
+
+
+
+
+
+

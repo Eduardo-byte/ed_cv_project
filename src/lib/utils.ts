@@ -59,6 +59,39 @@ export function formatProjectPeriod(
   return null;
 }
 
+const UPPERCASE_METRIC_ACRONYMS = new Set([
+  'ai',
+  'api',
+  'crm',
+  'e2e',
+  'gbp',
+  'jwt',
+  'pdf',
+  'rls',
+  'sra',
+  'ui',
+  'uk',
+  'url',
+  'vrp',
+  'wav',
+]);
+
+export function formatMetricLabel(key: string): string {
+  return key
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      const lower = word.toLowerCase();
+      if (UPPERCASE_METRIC_ACRONYMS.has(lower)) {
+        return lower.toUpperCase();
+      }
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
 export function scrollToSection(sectionId: string, headerOffset = 80): boolean {
   const target = document.getElementById(sectionId);
   if (!target) return false;

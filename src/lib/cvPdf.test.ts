@@ -1,8 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROFILE_INFO } from '../types/portfolio.type';
-import { downloadGeneratedCV, downloadStaticCV, generateProfessionalCV } from './cvPdf';
+import {
+  createGeneratedCVBlob,
+  downloadGeneratedCV,
+  downloadStaticCV,
+  generateProfessionalCV,
+} from './cvPdf';
 
 const mockSave = vi.fn();
+const mockOutput = vi.fn(() => new Blob(['%PDF-1.4'], { type: 'application/pdf' }));
 const mockText = vi.fn();
 const mockTextWithLink = vi.fn();
 const mockAddImage = vi.fn();
@@ -39,6 +45,7 @@ vi.mock('jspdf', () => {
     setPage = vi.fn();
     getNumberOfPages = vi.fn(() => this.pageCount);
     circle = vi.fn();
+    output = mockOutput;
     save = mockSave;
   }
 
@@ -98,6 +105,24 @@ describe('cvPdf', () => {
     await downloadGeneratedCV();
 
     expect(mockSave).toHaveBeenCalledWith(PROFILE_INFO.cvFilename);
+    vi.stubGlobal('Image', originalImage);
+  });
+
+  it('creates an in-memory PDF blob for live browser previews', async () => {
+    const originalImage = globalThis.Image;
+    class FailingImage {
+      crossOrigin = '';
+      onerror: (() => void) | null = null;
+      set src(_value: string) {
+        queueMicrotask(() => this.onerror?.());
+      }
+    }
+    vi.stubGlobal('Image', FailingImage);
+
+    const blob = await createGeneratedCVBlob();
+
+    expect(blob).toBeInstanceOf(Blob);
+    expect(mockOutput).toHaveBeenCalledWith('blob');
     vi.stubGlobal('Image', originalImage);
   });
 

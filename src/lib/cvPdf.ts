@@ -1,35 +1,16 @@
 import { jsPDF } from 'jspdf';
+import {
+  CV_CORE_PROFICIENCIES,
+  CV_ENGINEERING_STANDARDS,
+  CV_EXPERIENCE_ENTRIES,
+  CV_FLAGSHIP_PROJECTS,
+  CV_KPI_HIGHLIGHTS,
+  CV_LANGUAGES,
+  CV_SKILL_GROUPS,
+} from '../types/cv.type';
 import { PROFILE_INFO, SOCIAL_PROFILES } from '../types/portfolio.type';
 
 type RgbTuple = [number, number, number];
-
-interface ExperienceEntry {
-  role: string;
-  company: string;
-  period: string;
-  location: string;
-  bullets: readonly string[];
-}
-
-interface FlagshipProjectEntry {
-  title: string;
-  tag: string;
-  stack: string;
-  summary: string;
-  highlights: readonly string[];
-  linkUrl?: string;
-  linkLabel?: string;
-}
-
-interface SkillGroup {
-  category: string;
-  items: readonly string[];
-}
-
-interface ProficiencyBar {
-  label: string;
-  percent: number;
-}
 
 interface CvGenerateOptions {
   portraitDataUrl?: string | null;
@@ -48,162 +29,6 @@ const COLOR_PILL_BG: RgbTuple = [238, 242, 255]; // #EEF2FF soft indigo pill
 const COLOR_PILL_TEXT: RgbTuple = [55, 48, 163]; // #3730A3 high-contrast pill text
 const COLOR_BORDER: RgbTuple = [226, 232, 240]; // #E2E8F0 crisp dividers
 const COLOR_TRACK: RgbTuple = [226, 232, 240];
-
-const KPI_HIGHLIGHTS = [
-  { metric: '5+ Years', label: 'Production Full-Stack' },
-  { metric: '11+ Systems', label: 'AI, Fleet & Fintech' },
-  { metric: '5,000+ Sites', label: 'UK Enterprise Scale' },
-  { metric: 'Full-Stack TS', label: 'React 19 · NestJS 11' },
-] as const;
-
-const EXPERIENCE_ENTRIES: readonly ExperienceEntry[] = [
-  {
-    role: 'Full Stack Software Developer',
-    company: 'Olivia Network AI',
-    period: 'Aug 2023 - Present',
-    location: 'Bournemouth, UK',
-    bullets: [
-      'Architected production microservices with NestJS 11, TypeScript, React 19, and Supabase PostgreSQL Row-Level Security (RLS).',
-      'Built a multi-tenant fleet routing & Google Cloud Route Optimization (VRP) microservice handling 1,000+ daily stops with RS256 M2M auth and live GBP cost attribution.',
-      'Engineered a real-time bidirectional Voice AI legal intake platform over native WebSockets and Google Gemini Live API with automated WAV recording and prompt-injection guardrails.',
-      'Delivered commercial waste & UK recycling operations platforms managing 5,000+ sites, 20+ HRCs, 4-agent Gemini AI routing, sub-20ms CRM webhooks, and B2B Prospect Radar.',
-      'Established Pino structured request tracing with secret redaction and 340+ automated Jest & Vitest tests across frontend and backend domains.',
-    ],
-  },
-  {
-    role: 'Software Developer',
-    company: 'Profit Quant',
-    period: 'Apr 2019 - Sep 2024',
-    location: 'Freelance · Remote',
-    bullets: [
-      'Engineered quantitative financial software and responsive analytics dashboards using Python, Django, and modern JavaScript.',
-      'Partnered directly with domain analysts to translate complex multi-step financial calculations into deterministic, testable backend workflows.',
-    ],
-  },
-  {
-    role: 'Web Developer',
-    company: 'WiseGuys Protection Ltd',
-    period: 'May 2019 - Jul 2023',
-    location: 'Full-time · Bournemouth',
-    bullets: [
-      'Designed, built, and maintained operational security web applications and client portals with Python, Django, PostgreSQL, and responsive CSS.',
-      'Owned end-to-end delivery from database schema design and API integration to reliable day-to-day production maintenance.',
-    ],
-  },
-];
-
-const FLAGSHIP_PROJECTS: readonly FlagshipProjectEntry[] = [
-  {
-    title: 'Finance App — Couples Planning & Local-First AI Copilot',
-    tag: 'Personal',
-    stack: 'React Native · Expo 55 · NestJS 11 · PostgreSQL 17 · Ollama / Gemma 4',
-    summary:
-      'Forward-looking personal & couples financial engine using integer-pence accounting, 24-month cash flow forecasts, and 3-tier local-first AI (On-Device -> Mac Ollama -> Cloud).',
-    highlights: [
-      'Payday-cycle Safe-to-Spend, 0% balance transfer simulator, UK bank statement importer (HSBC/Chase/Revolut), and 127+ automated tests.',
-    ],
-    linkUrl: 'https://github.com/Eduardo-byte/finance-app',
-    linkLabel: 'github.com/Eduardo-byte/finance-app',
-  },
-  {
-    title: 'Multi-Tenant Fleet Routing & Maps Microservice',
-    tag: 'Enterprise',
-    stack: 'NestJS 11 · Google Route Optimization (VRP) · Routes API v2 · RS256 JWT · Supabase',
-    summary:
-      'Centralized spatial routing & API cost-attribution microservice serving commercial fleet backends with 4096-bit RS256 M2M authentication.',
-    highlights: [
-      '1,000+ daily stops via optimizeTours, 24-stop parallel chunking (~300ms), persistent Supabase geocoding cache, and live GBP billing ledger.',
-    ],
-  },
-  {
-    title: 'UK Recycling Operations & AI Transport Dispatch Platform',
-    tag: 'Enterprise',
-    stack: 'React 19 · NestJS 11 · 4-Agent Gemini AI · Leaflet · Supabase RLS · 24 Tables',
-    summary:
-      'Multi-region command centre & tablet Site Manager Portal serving 20+ UK Household Recycling Centres with automated threshold collection triggers.',
-    highlights: [
-      'HGV/container physics validation, ADR hazardous driver gating, digital Site Diary PDF/CSV exports, 9-role RBAC, and 348+ automated tests.',
-    ],
-  },
-  {
-    title: 'Voice AI Legal Intake & CRM Platform (UK Law Firm)',
-    tag: 'Enterprise',
-    stack: 'React 19 · NestJS 11 · WebSockets · Google Gemini Live API · Web Audio PCM/WAV',
-    summary:
-      'Real-time bidirectional Voice AI consultation assistant and admin CRM suite built to SRA Transparency & Cyber Essentials Plus standards.',
-    highlights: [
-      '16/24kHz PCM streaming to WAV storage, side-by-side multilingual translation, exact-second billing ledger, and Dynamics 365 CRM readiness.',
-    ],
-  },
-  {
-    title: 'Commercial Waste Fleet Optimization & B2B Prospect Radar',
-    tag: 'Enterprise',
-    stack: 'React 19 · Tailwind CSS 4 · Google Maps JS API · TanStack Table · NestJS 11',
-    summary:
-      'Operations & route-corridor lead discovery platform managing 5,000+ commercial customer sites, 30+ trade rounds, and a 50+ HGV fleet.',
-    highlights: [
-      'Sub-20ms HTTP 202 CRM webhook ingestion, multi-depot route solving across 5 UK hubs, printable driver run sheets, and Prospect Radar.',
-    ],
-  },
-  {
-    title: 'CV Website & Portfolio Platform v2',
-    tag: 'Personal',
-    stack: 'React 19 · TypeScript · Tailwind CSS 4 · NestJS 11 · Supabase RLS · Pino · Vitest',
-    summary:
-      'Live public CV showcase, dynamic project catalog, and RBAC-protected Admin Dashboard with full Projects CRUD and structured request tracing.',
-    highlights: [
-      'Obsidian Studio UI/UX, dynamic jsPDF CV export, hardened PostgreSQL RLS + URL scheme checks, and 128+ automated Jest & Vitest tests.',
-    ],
-    linkUrl: 'https://ed-cv-project.onrender.com',
-    linkLabel: 'ed-cv-project.onrender.com',
-  },
-];
-
-const SKILL_GROUPS: readonly SkillGroup[] = [
-  {
-    category: 'Frontend & Mobile',
-    items: ['React 19', 'TypeScript', 'React Native', 'Expo 55', 'Tailwind 4', 'shadcn/ui', 'Vitest'],
-  },
-  {
-    category: 'Backend & Security',
-    items: ['NestJS 11', 'Node.js', 'Python', 'Django', 'WebSockets', 'RS256 JWT', 'Pino'],
-  },
-  {
-    category: 'Data & Cloud',
-    items: ['PostgreSQL 17', 'Supabase RLS', 'MongoDB', 'Webhooks', 'Jest E2E', 'CI/CD'],
-  },
-  {
-    category: 'AI & Spatial APIs',
-    items: ['Gemini Live', 'Ollama / Gemma 4', 'Google VRP', 'Routes API v2', 'TON / Telegram'],
-  },
-];
-
-const CORE_PROFICIENCIES: readonly ProficiencyBar[] = [
-  { label: 'TypeScript · React · NestJS', percent: 96 },
-  { label: 'PostgreSQL · Supabase RLS', percent: 92 },
-  { label: 'Microservices & Auth Security', percent: 90 },
-  { label: 'AI Agents, Voice & Maps APIs', percent: 88 },
-  { label: 'Python · Django · Testing', percent: 85 },
-];
-
-const LANGUAGES = [
-  { name: 'English', level: 'Fluent' },
-  { name: 'Portuguese', level: 'Native' },
-  { name: 'Spanish', level: 'Conversational' },
-] as const;
-
-const EDUCATION_ENTRIES = [
-  {
-    school: 'Zero To Mastery Academy',
-    detail: 'React.js & Python Programming',
-    meta: 'Online Certification',
-  },
-  {
-    school: 'Dom Manuel Martins School',
-    detail: 'Professional Programming (A Level)',
-    meta: 'Sep 2007 - Jun 2010',
-  },
-] as const;
 
 /**
  * Loads an image URL in the browser and renders it into a circular-cropped PNG
@@ -517,7 +342,7 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
 
   // Technical Competencies (Grouped Pill Matrix)
   leftY = drawSectionHeading(doc, 'Technical Stack', sidebarPad, leftY, sidebarInnerWidth);
-  for (const group of SKILL_GROUPS) {
+  for (const group of CV_SKILL_GROUPS) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.6);
     doc.setTextColor(...COLOR_OBSIDIAN);
@@ -531,7 +356,7 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
 
   // Core Proficiency Bars
   leftY = drawSectionHeading(doc, 'Core Strengths', sidebarPad, leftY, sidebarInnerWidth);
-  for (const item of CORE_PROFICIENCIES) {
+  for (const item of CV_CORE_PROFICIENCIES) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.4);
     doc.setTextColor(...COLOR_INK);
@@ -568,7 +393,7 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
   // Executive KPI Strip (4 sleek bordered tiles inside main column)
   const kpiGap = 2.5;
   const kpiWidth = (mainWidth - kpiGap * 3) / 4;
-  KPI_HIGHLIGHTS.forEach((kpi, idx) => {
+  CV_KPI_HIGHLIGHTS.forEach((kpi, idx) => {
     const tileX = mainX + idx * (kpiWidth + kpiGap);
     doc.setFillColor(...COLOR_SIDEBAR_BG);
     doc.setDrawColor(...COLOR_BORDER);
@@ -606,7 +431,7 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
   // Employment History with Vertical Timeline Spine
   mainY = drawSectionHeading(doc, 'Employment History', mainX, mainY, mainWidth);
 
-  for (const entry of EXPERIENCE_ENTRIES) {
+  for (const entry of CV_EXPERIENCE_ENTRIES) {
     mainY = ensureMainSpace(mainY, 24);
 
     const roleStartY = mainY;
@@ -661,7 +486,7 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
   mainY = ensureMainSpace(mainY, 48);
   mainY = drawSectionHeading(doc, 'Selected Flagship Projects & Case Studies', mainX, mainY, mainWidth);
 
-  for (const project of FLAGSHIP_PROJECTS) {
+  for (const project of CV_FLAGSHIP_PROJECTS) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.2);
     const summaryWrapped = doc.splitTextToSize(project.summary, mainWidth - 8) as string[];
@@ -743,37 +568,14 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
     mainY = cardTop + cardHeight + 3.8;
   }
 
-  // === SIDEBAR CONTENT ON PAGE 2 (Education, Languages & Engineering Principles) ===
+  // === SIDEBAR CONTENT ON PAGE 2 (Languages, Engineering Standards & Availability) ===
   const totalPages = doc.getNumberOfPages();
   if (totalPages >= 2) {
     doc.setPage(2);
     let side2Y = 18;
 
-    side2Y = drawSectionHeading(doc, 'Education', sidebarPad, side2Y, sidebarInnerWidth);
-    for (const edu of EDUCATION_ENTRIES) {
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.2);
-      doc.setTextColor(...COLOR_OBSIDIAN);
-      const schoolLines = doc.splitTextToSize(edu.school, sidebarInnerWidth) as string[];
-      doc.text(schoolLines, sidebarPad, side2Y);
-      side2Y += schoolLines.length * 3.8 + 0.6;
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7.6);
-      doc.setTextColor(...COLOR_INK);
-      const detailLines = doc.splitTextToSize(edu.detail, sidebarInnerWidth) as string[];
-      doc.text(detailLines, sidebarPad, side2Y);
-      side2Y += detailLines.length * 3.5 + 0.6;
-
-      doc.setFontSize(7.1);
-      doc.setTextColor(...COLOR_MUTED);
-      doc.text(edu.meta, sidebarPad, side2Y);
-      side2Y += 6.2;
-    }
-
-    side2Y += 3;
     side2Y = drawSectionHeading(doc, 'Languages', sidebarPad, side2Y, sidebarInnerWidth);
-    for (const language of LANGUAGES) {
+    for (const language of CV_LANGUAGES) {
       doc.setFillColor(255, 255, 255);
       doc.setDrawColor(...COLOR_BORDER);
       doc.setLineWidth(0.35);
@@ -805,14 +607,7 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
 
     side2Y += 4;
     side2Y = drawSectionHeading(doc, 'Engineering Standards', sidebarPad, side2Y, sidebarInnerWidth);
-    const principles = [
-      'Clean layered architecture & strict TypeScript',
-      'Defense-in-depth PostgreSQL RLS & JWKS auth',
-      'Mandatory automated testing (Jest & Vitest)',
-      'Structured Pino observability & secret redaction',
-      'Accessible, fast, human-centred React UI/UX',
-    ];
-    for (const principle of principles) {
+    for (const principle of CV_ENGINEERING_STANDARDS) {
       const wrapped = doc.splitTextToSize(principle, sidebarInnerWidth - 4) as string[];
       doc.setFillColor(...COLOR_CYAN);
       doc.rect(sidebarPad + 0.4, side2Y - 2, 1.3, 1.3, 'F');
@@ -822,6 +617,22 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
       doc.text(wrapped, sidebarPad + 3.6, side2Y);
       side2Y += wrapped.length * 3.6 + 2.2;
     }
+
+    side2Y += 4;
+    side2Y = drawSectionHeading(doc, 'Availability', sidebarPad, side2Y, sidebarInnerWidth);
+    const availabilityLines = doc.splitTextToSize(
+      PROFILE_INFO.availabilityNote,
+      sidebarInnerWidth - 5,
+    ) as string[];
+    const availabilityHeight = availabilityLines.length * 3.8 + 5;
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(...COLOR_BORDER);
+    doc.setLineWidth(0.35);
+    doc.roundedRect(sidebarPad, side2Y - 3.4, sidebarInnerWidth, availabilityHeight, 1.8, 1.8, 'FD');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...COLOR_INK);
+    doc.text(availabilityLines, sidebarPad + 2.5, side2Y + 0.8);
   }
 
   // === EXECUTIVE FOOTERS ON EVERY PAGE ===
@@ -850,6 +661,12 @@ export function generateProfessionalCV(options: CvGenerateOptions = {}): jsPDF {
   }
 
   return doc;
+}
+
+export async function createGeneratedCVBlob(): Promise<Blob> {
+  const portraitDataUrl = await loadCircularPortraitDataUrl(PROFILE_INFO.photoUrl);
+  const doc = generateProfessionalCV({ portraitDataUrl });
+  return doc.output('blob');
 }
 
 export async function downloadGeneratedCV(): Promise<void> {

@@ -1,4 +1,4 @@
-import { ExternalLink, Github, Linkedin, Mail, Share2 } from 'lucide-react';
+import { Briefcase, ExternalLink, Github, Linkedin, Mail, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn, isSafeHttpUrl } from '@/lib/utils';
 import { SOCIAL_PROFILES } from '@/types/portfolio.type';
@@ -45,6 +45,13 @@ const SOCIAL_ITEMS: readonly SocialLinkItem[] = [
     href: SOCIAL_PROFILES.twitter,
     external: true,
     icon: Share2,
+  },
+  {
+    id: 'upwork',
+    label: 'Upwork',
+    href: SOCIAL_PROFILES.upwork,
+    external: true,
+    icon: Briefcase,
   },
 ];
 

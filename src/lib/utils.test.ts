@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cn, formatProjectPeriod, isSafeHttpUrl, scrollToSection } from './utils';
+import {
+  cn,
+  formatMetricLabel,
+  formatProjectPeriod,
+  isSafeHttpUrl,
+  scrollToSection,
+} from './utils';
 
 describe('utils', () => {
   describe('cn', () => {
@@ -37,6 +43,16 @@ describe('utils', () => {
     it('returns null when neither date is valid', () => {
       expect(formatProjectPeriod(null, null)).toBeNull();
       expect(formatProjectPeriod('invalid', undefined)).toBeNull();
+    });
+  });
+
+  describe('formatMetricLabel', () => {
+    it('formats snake_case, kebab-case, camelCase, and preserves engineering acronyms', () => {
+      expect(formatMetricLabel('daily_capacity')).toBe('Daily Capacity');
+      expect(formatMetricLabel('forecast-horizon')).toBe('Forecast Horizon');
+      expect(formatMetricLabel('routeLatency')).toBe('Route Latency');
+      expect(formatMetricLabel('ai_tiers')).toBe('AI Tiers');
+      expect(formatMetricLabel('crm_vrp_rls')).toBe('CRM VRP RLS');
     });
   });
 

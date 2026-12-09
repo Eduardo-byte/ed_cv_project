@@ -1,5 +1,6 @@
 import {
   Archive,
+  BookOpen,
   Briefcase,
   Building2,
   Calendar,
@@ -16,7 +17,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatProjectPeriod, isSafeHttpUrl } from '@/lib/utils';
+import { formatMetricLabel, formatProjectPeriod, isSafeHttpUrl } from '@/lib/utils';
 import {
   PROJECT_STATUS_LABELS,
   PROJECT_TYPE_LABELS,
@@ -27,6 +28,7 @@ import {
 
 interface ProjectCardProps {
   project: Project;
+  onInspect?: (project: Project) => void;
 }
 
 const TYPE_STYLES: Record<
@@ -67,14 +69,7 @@ const STATUS_STYLES: Record<
   archived: { badgeVariant: 'default', icon: Archive },
 };
 
-function formatMetricLabel(key: string): string {
-  return key
-    .replace(/[_-]+/g, ' ')
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
-
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, onInspect }: ProjectCardProps) {
   const typeStyle = TYPE_STYLES[project.projectType] ?? TYPE_STYLES.personal;
   const statusStyle = STATUS_STYLES[project.status] ?? STATUS_STYLES.completed;
   const TypeIcon = typeStyle.icon;
@@ -224,6 +219,20 @@ export function ProjectCard({ project }: ProjectCardProps) {
               <Lock size={13} className="text-indigo-400" aria-hidden="true" />
               <span>Private enterprise case study</span>
             </span>
+          )}
+
+          {onInspect && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-label={`Case Study: ${project.title}`}
+              onClick={() => onInspect(project)}
+              className="gap-1.5"
+            >
+              <BookOpen size={14} aria-hidden="true" />
+              <span>Case Study</span>
+            </Button>
           )}
         </CardFooter>
       </Card>

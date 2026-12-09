@@ -8,6 +8,7 @@ import {
   ChevronRight,
   ExternalLink,
   FolderKanban,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -105,6 +106,7 @@ export function DashboardLayout({ currentUser }: DashboardLayoutProps) {
     if (location.pathname === PORTFOLIO_ROUTES.DASHBOARD) return 'Workspace Overview';
     if (location.pathname === PORTFOLIO_ROUTES.DASHBOARD_SETTINGS) return 'Workspace Settings';
     if (location.pathname === PORTFOLIO_ROUTES.DASHBOARD_PROJECTS) return 'Projects Manager';
+    if (location.pathname === PORTFOLIO_ROUTES.DASHBOARD_MESSAGES) return 'Contact Inbox';
     const parts = location.pathname.split('/').filter(Boolean);
     if (parts.length === 0) return 'Dashboard';
     return parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' / ');
@@ -121,6 +123,12 @@ export function DashboardLayout({ currentUser }: DashboardLayoutProps) {
       label: 'Projects',
       path: PORTFOLIO_ROUTES.DASHBOARD_PROJECTS,
       icon: <FolderKanban size={18} aria-hidden="true" />,
+      disabled: false,
+    },
+    {
+      label: 'Messages',
+      path: PORTFOLIO_ROUTES.DASHBOARD_MESSAGES,
+      icon: <Inbox size={18} aria-hidden="true" />,
       disabled: false,
     },
     {

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Login } from './pages/Login.js';
@@ -14,7 +14,9 @@ import { DashboardLayout } from './components/DashboardLayout.js';
 import { Settings } from './pages/Settings.js';
 import { Home } from './pages/Home.js';
 import { Projects } from './pages/Projects.js';
+import { CVPreview } from './pages/CVPreview.js';
 import { DashboardProjects } from './pages/DashboardProjects.js';
+import { DashboardMessages } from './pages/DashboardMessages.js';
 import { supabase } from './lib/supabaseClient.js';
 import { getMe } from '../services/users.service.js';
 import type { Session } from '@supabase/supabase-js';
@@ -46,6 +48,17 @@ async function buildCurrentUser(session: Session | null): Promise<User | null> {
     email: session.user.email ?? '',
     role,
   };
+}
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    if (hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, hash]);
+
+  return null;
 }
 
 function App() {
@@ -101,6 +114,7 @@ function App() {
 
   return (
     <>
+      <ScrollToTop />
       <Toaster />
       <Routes>
         <Route
@@ -115,11 +129,13 @@ function App() {
         >
           <Route index element={<Dashboard currentUser={currentUser} />} />
           <Route path="projects" element={<DashboardProjects currentUser={currentUser} />} />
+          <Route path="messages" element={<DashboardMessages currentUser={currentUser} />} />
           <Route path="settings" element={<Settings currentUser={currentUser} />} />
         </Route>
 
         <Route path="/" element={<Home isAuthenticated={Boolean(session)} />} />
         <Route path="/projects" element={<Projects isAuthenticated={Boolean(session)} />} />
+        <Route path="/cv" element={<CVPreview isAuthenticated={Boolean(session)} />} />
 
         <Route path="/auth/login" element={session ? <Navigate to="/dashboard" /> : <Login />} />
         <Route

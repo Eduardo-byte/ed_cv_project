@@ -1,5 +1,10 @@
-import type { ContactPayload, ContactResponse } from '../src/types/contact.type';
-import { publicFetch } from './auth';
+import type {
+  ContactMessage,
+  ContactPayload,
+  ContactResponse,
+  DeleteContactMessageResponse,
+} from '../src/types/contact.type';
+import { authFetch, publicFetch } from './auth';
 import { normalizeContactPayload, validateContactForm } from './validate.service';
 
 export async function sendContactMessage(payload: ContactPayload): Promise<ContactResponse> {
@@ -15,4 +20,19 @@ export async function sendContactMessage(payload: ContactPayload): Promise<Conta
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(normalizedPayload),
   });
+}
+
+export async function getContactMessages(): Promise<ContactMessage[]> {
+  return authFetch<ContactMessage[]>('/contact/messages');
+}
+
+export async function deleteContactMessage(
+  messageId: string,
+): Promise<DeleteContactMessageResponse> {
+  return authFetch<DeleteContactMessageResponse>(
+    `/contact/messages/${encodeURIComponent(messageId)}`,
+    {
+      method: 'DELETE',
+    },
+  );
 }

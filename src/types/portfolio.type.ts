@@ -24,6 +24,7 @@ export interface SocialProfiles {
   github: string;
   linkedin: string;
   twitter: string;
+  upwork: string;
   emailHref: string;
   portfolio: string;
 }
@@ -31,9 +32,11 @@ export interface SocialProfiles {
 export const PORTFOLIO_ROUTES = {
   HOME: '/',
   PROJECTS: '/projects',
+  CV: '/cv',
   LOGIN: '/auth/login',
   DASHBOARD: '/dashboard',
   DASHBOARD_PROJECTS: '/dashboard/projects',
+  DASHBOARD_MESSAGES: '/dashboard/messages',
   DASHBOARD_SETTINGS: '/dashboard/settings',
 } as const;
 
@@ -56,6 +59,7 @@ export const SOCIAL_PROFILES: SocialProfiles = {
   github: 'https://github.com/Eduardo-byte',
   linkedin: 'https://www.linkedin.com/in/eduardo-luis-brito-4782a7103/',
   twitter: 'https://x.com/Eduardo47153641',
+  upwork: 'https://www.upwork.com/freelancers/~0141e967f35d6dad2b?mp_source=share',
   emailHref: `mailto:${PROFILE_INFO.email}`,
   portfolio: 'https://ed-cv-project.onrender.com/',
 };

@@ -23,6 +23,7 @@ const NAV_ITEMS: readonly NavEntry[] = [
   { id: 'skills', label: 'Skills', href: '#skills', isAnchor: true },
   { id: 'about', label: 'About', href: '#about', isAnchor: true },
   { id: 'projects', label: 'Projects', href: PORTFOLIO_ROUTES.PROJECTS },
+  { id: 'cv', label: 'CV', href: PORTFOLIO_ROUTES.CV },
   { id: 'contact', label: 'Contact', href: '#contact', isAnchor: true },
 ];
 

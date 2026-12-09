@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ProjectCard } from './ProjectCard';
 import type { Project } from '@/types/project.type';
 
@@ -64,5 +65,17 @@ describe('ProjectCard', () => {
     expect(screen.queryByRole('link', { name: /source code/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByText(/private enterprise case study/i)).toBeInTheDocument();
+  });
+
+  it('invokes onInspect with the project when Case Study is clicked', async () => {
+    const user = userEvent.setup();
+    const handleInspect = vi.fn();
+
+    render(<ProjectCard project={SAMPLE_PROJECT} onInspect={handleInspect} />);
+
+    await user.click(
+      screen.getByRole('button', { name: `Case Study: ${SAMPLE_PROJECT.title}` }),
+    );
+    expect(handleInspect).toHaveBeenCalledWith(SAMPLE_PROJECT);
   });
 });
