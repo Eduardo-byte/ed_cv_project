@@ -99,7 +99,8 @@ export const CV_FLAGSHIP_PROJECTS: readonly FlagshipProjectEntry[] = [
     ],
     linkUrl: 'https://github.com/Eduardo-byte/finance-app',
     linkLabel: 'github.com/Eduardo-byte/finance-app',
-    downloadUrl: 'https://ed-cv-project-microservice.onrender.com/api/v1/downloads/cadence.apk',
+    downloadUrl:
+      'https://github.com/Eduardo-byte/ed-cv-project-microservice/releases/latest/download/cadence.apk',
     downloadLabel: 'Download Android App (APK)',
   },
   {

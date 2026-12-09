@@ -313,6 +313,7 @@ export function FeaturedProjectsSection({
                                   <a
                                     href={safeLiveUrl}
                                     download={extractDownloadFilename(safeLiveUrl)}
+                                    rel="noopener noreferrer"
                                   >
                                     <Smartphone size={13} aria-hidden="true" />
                                     <span>Download App (APK)</span>

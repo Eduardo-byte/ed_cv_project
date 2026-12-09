@@ -299,6 +299,7 @@ export function CvWebDocument() {
                         <a
                           href={safeDownloadUrl}
                           download={extractDownloadFilename(safeDownloadUrl)}
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 print:hidden"
                         >
                           <Smartphone size={12} aria-hidden="true" />

@@ -379,6 +379,7 @@ export function ProjectCaseStudyModal({ project, onClose }: ProjectCaseStudyModa
                       <a
                         href={safeLiveUrl}
                         download={extractDownloadFilename(safeLiveUrl)}
+                        rel="noopener noreferrer"
                       >
                         <Smartphone size={14} aria-hidden="true" />
                         <span>Download App (APK)</span>

@@ -646,6 +646,29 @@ Chronological log of completed frontend milestones for the CV & Portfolio Platfo
 2. Click **Case Study** on **Cadence** and confirm the slide-over drawer shows the 4-stage Local-First AI Architecture Flow, `AI Tiers` metric, and the **`Download App (APK)`** button in the drawer footer.
 3. Open `/projects` and `/cv` and confirm **Cadence** displays its **`Download App (APK)`** / **`Download Android App (APK)`** download button cleanly on both desktop and mobile widths.
 
+---
+
+## 2026-12-09 — Fix: Sync Cadence APK Links to Permanent GitHub Releases CDN
+
+### What Changed
+- Updated `downloadUrl` for **Cadence** in `src/types/cv.type.ts` to `https://github.com/Eduardo-byte/ed-cv-project-microservice/releases/latest/download/cadence.apk` so `/cv` downloads directly from GitHub's global CDN (matching live Supabase `public.projects`).
+- Added `rel="noopener noreferrer"` to APK download anchors in `ProjectCard.tsx`, `FeaturedProjectsSection.tsx`, `ProjectCaseStudyModal.tsx`, and `CvWebDocument.tsx`.
+- Extended `src/lib/utils.test.ts` to verify GitHub Releases `.apk` URLs pass untouched through `resolveProjectDownloadUrl`.
+
+### Verification Performed
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (104 files).
+- `npm run test` (`vitest run`): **22 test files passed, 80 tests passed**.
+- `npm run build` (`tsc -b && vite build`): **0 errors**.
+
+### Backend Impact
+- Paired with `ed-cv-project-microservice` removing `public/cadence.apk`, ignoring `public/*.apk`, pushing `20261209000001_point_cadence_to_github_releases.sql`, and updating `/api/v1/downloads/cadence.apk` to `302` redirect to GitHub Releases.
+
+### How to Test on the Frontend as a Software User (Human QA Walkthrough)
+1. Open `http://localhost:5173/`, `/projects`, and `/cv` (or your live Render URL once pushed).
+2. Click **`Download App (APK)`** on **Cadence** (or **`Download Android App (APK)`** on `/cv`) and confirm your browser downloads the **131 MB `cadence.apk`** cleanly from GitHub Releases (`v1.0.0`) with zero errors.
+3. In future releases, simply upload a new `cadence.apk` asset under a new GitHub Release tag (`v1.0.1`, `v1.1.0`, etc.) on `Eduardo-byte/ed-cv-project-microservice` — your portfolio will automatically serve the newest APK with zero code changes.
+
+
 
 
 

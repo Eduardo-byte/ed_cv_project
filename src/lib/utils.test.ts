@@ -80,6 +80,15 @@ describe('utils', () => {
       ).toBe('http://localhost:3001/api/v1/downloads/cadence.apk');
 
       expect(
+        resolveProjectDownloadUrl(
+          'https://github.com/Eduardo-byte/ed-cv-project-microservice/releases/latest/download/cadence.apk',
+          'http://localhost:3001/api/v1',
+        ),
+      ).toBe(
+        'https://github.com/Eduardo-byte/ed-cv-project-microservice/releases/latest/download/cadence.apk',
+      );
+
+      expect(
         resolveProjectDownloadUrl('https://ed-cv-project.onrender.com', 'http://localhost:3001/api/v1'),
       ).toBe('https://ed-cv-project.onrender.com');
     });
